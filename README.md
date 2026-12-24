@@ -76,21 +76,21 @@ Building structural types follow the **HAZUS SIC** classification as used in the
 |---|---|---|---|
 | `W1` | W | Wood (≤ 465 m²) | 1 |
 | `W2` | W | Wood (> 465 m²) | 2+ |
-| `S1` | S/MF | Steel Moment Frame | 1–3 / 4–7 / 8+ |
-| `S2` | S/BF | Steel Braced Frame | 1–3 / 4–7 / 8+ |
-| `S3` | S/LF | Steel Light Frame | All |
+| `S1` | S/LFM | Steel Moment Frame | 1–3 / 4–7 / 8+ |
+| `S2` | S/LFBR | Steel Braced Frame | 1–3 / 4–7 / 8+ |
+| `S3` | S/LFM | Steel Light Frame | All |
 | `S4` | S/LWAL | Steel Frame with Cast-in-Place Concrete Shear Walls | 1–3 / 4–7 / 8+ |
 | `S5` | S/LFINF | Steel Frame with Unreinforced Masonry Infill Walls | 1–3 / 4–7 / 8+ |
-| `C1` | CR/MF | Concrete Moment Frame | 1–3 / 4–7 / 8+ |
+| `C1` | CR/LFM | Concrete Moment Frame | 1–3 / 4–7 / 8+ |
 | `C2` | CR/LWAL | Concrete Shear Walls | 1–3 / 4–7 / 8+ |
 | `C3` | CR/LFINF | Concrete Frame with Unreinforced Masonry Infill Walls | 1–3 / 4–7 / 8+ |
-| `C4` | CR/LFINF+FS | Concrete Frame with Unreinforced Masonry Infill Walls (Flat Slab) | 1–3 / 4–7 / 8+ |
-| `PC1` | PCR/LWAL | Precast Concrete Tilt-Up Walls | All |
-| `PC2` | PCR/LDUAL | Precast Concrete Frames with Concrete Shear Walls | 1–3 / 4–7 / 8+ |
+| `C4` | CR/LFLSINF | Concrete Frame with Unreinforced Masonry Infill Walls (Flat Slab) | 1–3 / 4–7 / 8+ |
+| `PC1` | CR+PC/LWAL | Precast Concrete Tilt-Up Walls | All |
+| `PC2` | CR+PC/LDUAL | Precast Concrete Frames with Concrete Shear Walls | 1–3 / 4–7 / 8+ |
 | `RM1` | MR/LWAL | Reinforced Masonry Bearing Walls with Wood or Metal Deck Diaphragms | 1–3 / 4+ |
 | `RM2` | MR/LWAL | Reinforced Masonry Bearing Walls with Precast Concrete Diaphragms | 1–3 / 4–7 / 8+ |
 | `URM` / `URML` | MUR/LWAL | Unreinforced Masonry Bearing Walls | 1–2 / 3+ |
-| `MH` | MH | Mobile Homes | All |
+| `MH` | MOB | Mobile Homes | All |
 
 #### Combined structural types
 
@@ -124,21 +124,24 @@ The dataset carries two parallel building classification systems.
 |---|---|---|
 | `ST_TYPE` | HAZUS structural type, e.g. `C3`, `W1`, `C3+W1` | `data/Exposure-Module.csv` |
 | `OC_CLASS` | HAZUS occupancy class, e.g. `RES1`, `COM1` | `data/Exposure-Module.csv` |
-| `MACRO_TAXO` | GEM macro-taxonomy | `results/Exposure_Summary_Taxonomy.csv` |
-| `TAXONOMY` | Full GEM Building Taxonomy string | `results/Exposure_Summary_Taxonomy.csv` |
+| `MACRO_TAXO` | GEM structural code (GEM Building Taxonomy v4.0) | `results/Exposure_Summary_Taxonomy.csv` |
+| `TAXONOMY` | GEM structural and height codes with the HAZUS occupancy class | `results/Exposure_Summary_Taxonomy.csv` |
 
 **`MACRO_TAXO`** is a simplified classification grouping buildings by
 predominant construction material and lateral load-resisting system —
-`CR/LFINF`, `CR/MF`, `W`, `S/MF` and so on. The HAZUS-to-GEM mapping applied
+`CR/LFINF`, `CR/LFM`, `W`, `S/LFM` and so on. The HAZUS-to-GEM mapping applied
 is given in the Structural Types table above.
 
-**`TAXONOMY`** combines the macro-taxonomy with a height band and the HAZUS
-occupancy class, for example `CR/LFINF/H:2-3/COM1`. Height bands are `H:1`,
-`H:2-3`, `H:4-5`, `H:6-9` and `H:10+`.
+**`TAXONOMY`** combines the GEM structural code with a GEM height code and the
+HAZUS occupancy class, for example `CR/LFINF/H:2-3/COM1`. Height codes are
+`H:1`, `H:2-3`, `H:4-5`, `H:6-9` and `H:>9` (10 or more stories). The
+structural and height codes follow the GEM Building Taxonomy v4.0; the
+occupancy class is a HAZUS code, so the full string is not a GEM taxonomy
+string.
 
 HAZUS classifications are used throughout the accompanying study; the GEM
-taxonomy is provided so the dataset can be used directly with the OpenQuake
-Engine.
+structural and height codes are provided to support comparison with GEM-based
+exposure models.
 
 * * *
 

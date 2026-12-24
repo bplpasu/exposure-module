@@ -33,33 +33,33 @@ OCC_MAP = {
     "EDU1": "Other", "EDU2": "Other",
 }
 
-# Structural type → GEM macro-taxonomy label
+# Structural type → GEM macro-taxonomy label (GEM Building Taxonomy v4.0)
 # Based on Basic-Level Building Survey Form (HAZUS SIC classification)
-# C1  = Concrete Moment Frame              → CR/MF
+# C1  = Concrete Moment Frame              → CR/LFM
 # C2  = Concrete Shear Walls               → CR/LWAL
 # C3  = Concrete Frame w/ URM Infill       → CR/LFINF
-# C4  = Concrete Frame w/ URM Infill (FS)  → CR/LFINF+FS
-# S1  = Steel Moment Frame                 → S/MF
-# S2  = Steel Braced Frame                 → S/BF
-# S3  = Steel Light Frame                  → S/LF
+# C4  = Concrete Frame w/ URM Infill (FS)  → CR/LFLSINF
+# S1  = Steel Moment Frame                 → S/LFM
+# S2  = Steel Braced Frame                 → S/LFBR
+# S3  = Steel Light Frame                  → S/LFM
 # S4  = Steel Frame w/ Conc. Shear Walls   → S/LWAL
 # S5  = Steel Frame w/ URM Infill          → S/LFINF
 # W1  = Wood ≤465m²                        → W
 # W2  = Wood >465m²                        → W
-# PC1 = Precast Conc. Tilt-Up Walls        → PCR/LWAL
-# PC2 = Precast Conc. Frames w/ Shear Walls→ PCR/LDUAL
+# PC1 = Precast Conc. Tilt-Up Walls        → CR+PC/LWAL
+# PC2 = Precast Conc. Frames w/ Shear Walls→ CR+PC/LDUAL
 # RM1 = Reinf. Masonry w/ Wood/Metal Deck  → MR/LWAL
 # RM2 = Reinf. Masonry w/ Precast Conc.    → MR/LWAL
 # URM/URML = Unreinf. Masonry Bearing Walls→ MUR/LWAL
-# MH  = Mobile Homes                       → MH
+# MH  = Mobile Homes                       → MOB
 TAXO_LABEL = {
-    "C1":  "CR/MF",      "C2":  "CR/LWAL",      "C3":  "CR/LFINF",
-    "C4":  "CR/LFINF+FS",
-    "PC1": "PCR/LWAL",   "PC2": "PCR/LDUAL",
-    "S1":  "S/MF",       "S2":  "S/BF",         "S3":  "S/LF",
+    "C1":  "CR/LFM",      "C2":  "CR/LWAL",      "C3":  "CR/LFINF",
+    "C4":  "CR/LFLSINF",
+    "PC1": "CR+PC/LWAL",   "PC2": "CR+PC/LDUAL",
+    "S1":  "S/LFM",       "S2":  "S/LFBR",         "S3":  "S/LFM",
     "S4":  "S/LWAL",     "S5":  "S/LFINF",
     "W1":  "W",          "W2":  "W",
-    "MH":  "MH",
+    "MH":  "MOB",
     "RM1": "MR/LWAL",    "RM2": "MR/LWAL",
     "URM": "MUR/LWAL",   "URML": "MUR/LWAL",
 }
@@ -104,7 +104,7 @@ def macro_taxo(st, story):
 
 df["MACRO_TAXO"] = [macro_taxo(s, n) for s, n in zip(df["ST_TYPE"], df["STORY"])]
 
-# Build a simple GEM-style taxonomy string: MACRO_TAXO / H:<stories> / OCC_GEM
+# Build the TAXONOMY string: GEM structure / GEM height / HAZUS occupancy class
 def story_band(n):
     try:
         n = int(n)
@@ -112,7 +112,7 @@ def story_band(n):
         elif n <= 3: return "H:2-3"
         elif n <= 5: return "H:4-5"
         elif n <= 9: return "H:6-9"
-        else:        return "H:10+"
+        else:        return "H:>9"
     except:
         return "H:1"
 
@@ -191,7 +191,7 @@ COLORS_OCC  = {"Res":"#4C72B0","Com":"#DD8452","Others":"#55A868","Ind":"#C44E52
 COLORS_TAXO = {
     "CR/LWAL":"#4C72B0","CR/LFINF":"#64B5CD","CR/LDUAL":"#1A6FA1",
     "W":"#55A868","MUR":"#DD8452","S":"#C44E52",
-    "PCR":"#8172B2","MH":"#937860",
+    "CR+PC":"#8172B2","MOB":"#937860",
 }
 
 def fmt_k(x, _):

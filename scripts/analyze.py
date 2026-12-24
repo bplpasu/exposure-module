@@ -77,11 +77,32 @@ df["OCC_3CAT"] = df["OCC_GEM"].apply(lambda x: x if x in ("Res", "Com") else "Ot
 
 # Normalise ST_TYPE
 df["ST_TYPE"]    = df["ST_TYPE"].str.strip().str.upper()
-# Buildings recorded with two combined HAZUS structural types (e.g. C3+W1) have
-# no single-string equivalent in the GEM taxonomy, which describes one lateral
-# load-resisting system per building. These are marked N/A rather than carrying
-# the HAZUS code through into a GEM-labelled field.
-df["MACRO_TAXO"] = df["ST_TYPE"].map(TAXO_LABEL).fillna("N/A")
+# Buildings recorded with two combined HAZUS structural types (e.g. C3+W1) use
+# the GEM Building Taxonomy v4.0 codes below. In MDV and LHV (systems that
+# differ in height), the first HAZUS type is the primary system.
+#   different materials, 2+ stories          C3+W1 -> MDV(CR;W)
+#   different materials, 1 story             C3+W1 -> HYB(CR;W)
+#   concrete frame/flat slab + shear walls   C4+C2 -> CR/LDUAL
+#   other concrete combinations, 2+ stories  C3+C4 -> CR/LHV(LFINF;LFLSINF)
+#   partly infilled concrete frame, 1 story  C1+C3 -> CR/LFINF
+# MDV requires different materials, so MDV(CR;CR) is not valid.
+MATERIAL = {"C": "CR", "S": "S", "W": "W"}
+LLRS = {"C1": "LFM", "C3": "LFINF", "C4": "LFLSINF"}
+
+def macro_taxo(st, story):
+    if "+" not in st:
+        return TAXO_LABEL[st]
+    a, b = st.split("+")
+    ma, mb = MATERIAL[a[0]], MATERIAL[b[0]]
+    if ma != mb:
+        return f"{'MDV' if story > 1 else 'HYB'}({ma};{mb})"
+    if "C2" in (a, b):
+        return f"{ma}/LDUAL"
+    if story <= 1 and {a, b} == {"C1", "C3"}:
+        return f"{ma}/LFINF"
+    return f"{ma}/LHV({LLRS[a]};{LLRS[b]})"
+
+df["MACRO_TAXO"] = [macro_taxo(s, n) for s, n in zip(df["ST_TYPE"], df["STORY"])]
 
 # Build a simple GEM-style taxonomy string: MACRO_TAXO / H:<stories> / OCC_GEM
 def story_band(n):

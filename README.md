@@ -92,28 +92,6 @@ Building structural types follow the **HAZUS SIC** classification as used in the
 | `URM` / `URML` | MUR/LWAL | Unreinforced Masonry Bearing Walls | 1–2 / 3+ |
 | `MH` | MOB | Mobile Homes | All |
 
-#### Combined structural types
-
-A small number of buildings were recorded with two combined HAZUS structural
-types, for example `C3+W1` where a reinforced-concrete frame and a timber
-structure occur in the same building. In the `MACRO_TAXO` and `TAXONOMY`
-fields, these are recorded with the following GEM Building Taxonomy v4.0 codes:
-
-| Combination | GEM code | Example | Buildings |
-|---|---|---|---|
-| Different materials in height (two or more stories) | `MDV(X;Y)` | `C3+W1` → `MDV(CR;W)` | 486 |
-| Mixed materials (one story) | `HYB(X;Y)` | `C3+W1` → `HYB(CR;W)` | 89 |
-| Concrete frame or flat slab with shear walls | `CR/LDUAL` | `C4+C2` → `CR/LDUAL` | 113 |
-| Partly infilled concrete frame (one story) | `CR/LFINF` | `C1+C3` → `CR/LFINF` | 7 |
-| Other concrete systems, different in height | `CR/LHV(X;Y)` | `C3+C4` → `CR/LHV(LFINF;LFLSINF)` | 1 |
-
-In `MDV` and `LHV`, the first system is the primary one.
-
-The full HAZUS code is always retained in `ST_TYPE`, so no information is lost.
-
-This affects **696 buildings (0.72%)** across 22 combined codes, the most
-frequent being `C3+W1` (397), `C4+C2` (93), `C3+W` (60) and `C3+W2` (58).
-
 * * *
 
 ## Classification Systems
